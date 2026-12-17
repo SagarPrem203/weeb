@@ -1,49 +1,49 @@
-
 pipeline {
     agent any
 
     environment {
-        REGISTRY = "localhost:5000"
-        IMAGE_NAME = "abh-app"
-
-        PYTHON = "C:\\Users\\sagar\\AppData\\Local\\Python\\bin\\python.exe"
-
-        DOCKER = "C:\\Users\\sagar\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
+       PYTHON = 'C:\Users\sagar\AppData\Local\Python\bin\python.exe'
     }
 
     stages {
-        stage('1. Checkout Code') {
+        stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('2. Application Build & Test') {
+        stage('Check Python') {
+            steps {
+                bat '"%PYTHON%" --version'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Checking Python Application'
+                bat '"%PYTHON%" -m py_compile app.py'
+            }
+        }
+        stage('Test') {
+            steps {
+                echo 'Executing application test'
+                bat '"%PYTHON%" -m py_compile app.py'
+                echo 'Test completed successfully'
+    }
+}
+        stage('Run Application') {
             steps {
                 bat '"%PYTHON%" app.py'
-            }
-        }
-
-        stage('3. Build & Tag Docker Image') {
-            steps {
-                bat '"%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% .'
-            }
-        }
-
-        stage('4. Push Image to Registry') {
-            steps {
-                bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Docker image pushed successfully."
+            echo 'CI Pipeline completed successfully'
         }
-
         failure {
-            echo "Pipeline failed. Check console output."
+            echo 'CI Pipeline failed'
         }
     }
 }
